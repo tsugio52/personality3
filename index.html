@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>持ち物が語るパーソナリティ 第3回デモ：判断が誤るとき（レンズ・モデル）</title>
+<style>
+
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-alt: #eef2f7;
+  --navy: #1b365d;
+  --navy-light: #2b4c7e;
+  --accent: #d96b27;
+  --accent-soft: #fff3eb;
+  --teal: #1d7a74;
+  --teal-soft: #e6f4f3;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
+  --text: #1e293b;
+  --muted: #5a6a82;
+  --border: #d5dde8;
+  --radius: 10px;
+  --shadow: 0 2px 8px rgba(27, 54, 93, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px 24px 16px;
+  border-bottom: 4px solid var(--accent);
+}
+header .meta { font-size: 0.85rem; opacity: 0.85; letter-spacing: 0.04em; }
+header h1 { margin: 4px 0 4px; font-size: 1.46rem; font-weight: 700; }
+header p { margin: 0; font-size: 0.92rem; opacity: 0.9; }
+.tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  background: var(--surface); padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.tab-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--navy);
+  padding: 9px 15px; border-radius: 8px; cursor: pointer;
+  font-size: 0.9rem; font-weight: 600; transition: all 0.15s ease;
+}
+.tab-btn:hover { background: #e1e8f2; }
+.tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+main { max-width: 1080px; margin: 22px auto 48px; padding: 0 18px; }
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  margin: 0 0 10px; font-size: 1.18rem; color: var(--navy);
+  border-left: 4px solid var(--accent); padding-left: 10px;
+}
+.card h3 { margin: 14px 0 8px; font-size: 1.02rem; color: var(--navy-light); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--navy); background: var(--navy); color: #fff;
+  padding: 8px 14px; border-radius: 7px; cursor: pointer;
+  font-size: 0.88rem; font-weight: 600; transition: all 0.15s;
+}
+.btn:hover { background: var(--navy-light); }
+.btn.secondary { background: var(--surface); color: var(--navy); }
+.btn.secondary:hover { background: var(--surface-alt); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.accent:hover { background: #bf5a1c; }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.callout {
+  background: var(--surface-alt); border-left: 4px solid var(--navy);
+  padding: 12px 15px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.92rem;
+}
+.callout.accent { background: var(--accent-soft); border-left-color: var(--accent); }
+.callout.teal { background: var(--teal-soft); border-left-color: var(--teal); }
+.callout.danger { background: var(--danger-soft); border-left-color: var(--danger); }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; background: var(--surface-alt);
+  color: var(--navy); border: 1px solid var(--border);
+}
+.badge.accent { background: var(--accent-soft); color: var(--accent); border-color: #f3c6a7; }
+.badge.teal { background: var(--teal-soft); color: var(--teal); border-color: #a9dad6; }
+.badge.danger { background: var(--danger-soft); color: var(--danger); border-color: #f2b8b5; }
+textarea, input[type="text"], input[type="number"], select {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: 7px; font-family: inherit; font-size: 0.92rem; background: #fff;
+}
+.svg-box {
+  background: #fbfcfe; border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px; text-align: center; overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+th { background: var(--surface-alt); color: var(--navy); }
+.small { font-size: 0.84rem; color: var(--muted); }
+footer {
+  text-align: center; padding: 16px; color: var(--muted);
+  font-size: 0.82rem; border-top: 1px solid var(--border); background: var(--surface);
+}
+.slider-row { margin: 10px 0; }
+.slider-row label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+input[type="range"] { width: 100%; accent-color: var(--navy); }
+
+.cue-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; margin: 4px; border-radius: 8px;
+  border: 1px solid var(--border); background: #fff; cursor: pointer;
+  font-size: 0.88rem; font-weight: 600;
+}
+.cue-toggle.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.cell-hit { background: var(--teal-soft); color: var(--teal); font-weight: 700; }
+.cell-err { background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+.quiz-card {
+  border: 1px solid var(--border); border-radius: 9px;
+  padding: 13px 15px; margin-bottom: 10px; background: #fff;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">持ち物が語るパーソナリティ（3） ／ インタラクティブ体験デモ</div>
+  <h1>判断が誤るとき：レンズ・モデルで考える</h1>
+  <p>面接の手がかりと Brunswik のレンズ・モデル・協調性 vs 誠実性の取り違え・寝室 vs オフィスの環境差・領域別ガイドを体験</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" onclick="openTab('t1', this)">1. 体験1：面接とレンズ・モデル</button>
+  <button class="tab-btn" onclick="openTab('t2', this)">2. 体験2：優しい人の部屋（取り違え）</button>
+  <button class="tab-btn" onclick="openTab('t3', this)">3. 寝室 vs オフィス（環境の生態）</button>
+  <button class="tab-btn" onclick="openTab('t4', this)">4. 体験3：どこを見ればわかる？</button>
+</nav>
+
+<main>
+  <!-- TAB 1 -->
+  <section id="t1" class="panel active">
+    <div class="card">
+      <h2>体験1：採用面接のレンズ・モデル体験（Gifford ら, 1985）</h2>
+      <p>あなたが面接官になり、応募者の<strong>「仕事への意欲」</strong>を判断するとします。下の4つの行動のうち、<strong>自分が判断に使う手がかり</strong>をオン／オフして、レンズ・モデルの2×2判定（正しい／誤用／見落とし）を確かめましょう。</p>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="setLensPreset('human')">実際の面接官パターン（Gifford ら, 1985）</button>
+        <button class="btn accent" onclick="setLensPreset('ideal')">理想的な判断パターン</button>
+      </div>
+      <div id="lens-toggles" style="margin:8px 0;"></div>
+
+      <div class="svg-box">
+        <svg id="lens-svg" viewBox="0 0 680 230" width="100%" style="max-width:680px;"></svg>
+      </div>
+      <div id="lens-diag" class="callout accent"></div>
+
+      <table>
+        <tr><th></th><th>手がかりを使う</th><th>手がかりを使わない</th></tr>
+        <tr><th>妥当な手がかり（本当に意欲と関係あり）</th><td class="cell-hit">正しい（的中）</td><td class="cell-err">誤り（見落とし）</td></tr>
+        <tr><th>妥当でない手がかり（意欲と無関係）</th><td class="cell-err">誤り（誤用）</td><td class="cell-hit">正しい（無視できた）</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="t2" class="panel">
+    <div class="card">
+      <h2>体験2：「優しい人（協調性）」の部屋は？ 手がかりの取り違え</h2>
+      <p>寝室を見て住人の<strong>協調性（思いやり・温かさ）</strong>を判断します。判定者が使った手がかりと、本当に協調性と関係していた手がかりを予想してクリックしましょう。</p>
+      <div id="agree-list"></div>
+      <div class="btn-row">
+        <button class="btn accent" onclick="revealAgree()">研究の答えを見る（Gosling ら, 2002）</button>
+      </div>
+      <div id="agree-res"></div>
+    </div>
+
+    <div class="card">
+      <h3>開放性と誠実性を読むコツ（量より「多様さ」・システムより「継続の痕跡」）</h3>
+      <div class="grid-2">
+        <div class="callout teal" style="margin:0;"><strong>開放性（O）を読むコツ：</strong><br>本や音楽の「量」ではなく<strong>多様さ</strong>を見る（全部ちがう分野の10冊 ＞ 同じ分野の50冊）。珍しく型破りな物や配置に注目。</div>
+        <div class="callout" style="margin:0;"><strong>誠実性（C）を読むコツ：</strong><br>本や音楽の並べ方を見る。整理システムを買う（一度決心する）のは簡単だが、<strong>使い続けた繰り返しの痕跡</strong>を見る。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="t3" class="panel">
+    <div class="card">
+      <h2>環境によって手がかりの意味が変わる：寝室 vs オフィス</h2>
+      <p>同じ「装飾が多い・明るく色鮮やか・居心地がよい」でも、<strong>寝室</strong>と<strong>オフィス</strong>では妥当な手がかりになる特性が変わります。環境と特性を切り替えて比べてみましょう。</p>
+      <div class="btn-row">
+        <button class="btn active-mode" id="env-bed" onclick="setEnv('bed')">寝室（私的な場所）</button>
+        <button class="btn secondary" id="env-off" onclick="setEnv('off')">オフィス（公的な場所）</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn active-mode" id="tr-E" onclick="setEnvTrait('E')">外向性 (E)</button>
+        <button class="btn secondary" id="tr-O" onclick="setEnvTrait('O')">開放性 (O)</button>
+        <button class="btn secondary" id="tr-C" onclick="setEnvTrait('C')">誠実性 (C)</button>
+        <button class="btn secondary" id="tr-A" onclick="setEnvTrait('A')">協調性 (A)</button>
+        <button class="btn secondary" id="tr-N" onclick="setEnvTrait('N')">神経症傾向 (N)</button>
+      </div>
+      <div id="env-table-wrap"></div>
+      <div id="env-note" class="callout accent"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="t4" class="panel">
+    <div class="card">
+      <h2>体験3：知りたい特性に合わせて「見る場所」を選ぼう</h2>
+      <p>次の4つの場面で、最も正確に判断できそうな領域を選んでみましょう。</p>
+      <div id="domain-quiz"></div>
+
+      <h3>領域ごとの研究まとめ（複数文脈から見る重要性）</h3>
+      <table>
+        <tr><th>観察する領域</th><th>よく当たる特性</th><th>当たりにくい特性</th><th>代表研究</th></tr>
+        <tr><td>寝室・オフィス</td><td><strong>開放性・誠実性</strong></td><td>外向性（寝室）・協調性など</td><td>Gosling ら (2002)</td></tr>
+        <tr><td>個人のウェブサイト</td><td><strong>開放性（最高）・誠実性</strong></td><td>協調性（最低）</td><td>Vazire &amp; Gosling (2004)</td></tr>
+        <tr><td>SNSのプロフィール</td><td><strong>外向性（最高）</strong></td><td>神経症傾向（最低）</td><td>Back ら (2010)</td></tr>
+        <tr><td>短い対面</td><td><strong>外向性・誠実性</strong></td><td>協調性・開放性</td><td>Kenny ら (1994)</td></tr>
+      </table>
+      <div class="callout teal">
+        <strong>最も大事な教訓：</strong>領域ごとにわかる特性が違います（例：対面だけを見ると「開放性は見抜きにくい」となるが、部屋やウェブではよく当たる）。1つの領域・1つの手がかりで結論を急がず、知りたい特性に合った場所を選ぶことが大切です。
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>持ち物が語るパーソナリティ（3）「判断が誤るとき」スタンドアローン体験教材 ／ 参考文献：Brunswik (1956), Gifford et al. (1985), Gosling et al. (2002)</footer>
+
+<script>
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// --- TAB 1: Lens Model ---
+const lensCues = [
+  { id:'talk', label:'話した時間', valid:false, used:true },
+  { id:'gest', label:'身ぶりの多さ', valid:false, used:true },
+  { id:'form', label:'服装のフォーマルさ', valid:true, used:true },
+  { id:'lean', label:'前かがみの姿勢', valid:true, used:false }
+];
+
+function setLensPreset(mode) {
+  if (mode === 'human') {
+    lensCues[0].used = true; lensCues[1].used = true; lensCues[2].used = true; lensCues[3].used = false;
+  } else {
+    lensCues[0].used = false; lensCues[1].used = false; lensCues[2].used = true; lensCues[3].used = true;
+  }
+  renderLens();
+}
+function toggleLensCue(i) {
+  lensCues[i].used = !lensCues[i].used;
+  renderLens();
+}
+function renderLens() {
+  document.getElementById('lens-toggles').innerHTML = lensCues.map((c, i) =>
+    `<button class="cue-toggle ${c.used?'on':''}" onclick="toggleLensCue(${i})">${c.used?'✓ 使用中：':'未使用：'}${c.label}</button>`
+  ).join('');
+
+  const ys = [42, 94, 146, 198];
+  let linesL = '', linesR = '', nodes = '';
+  let misuses = [], misses = [], hits = [];
+
+  lensCues.forEach((c, i) => {
+    const y = ys[i];
+    // Left line: ecological validity
+    linesL += `<line x1="138" y1="118" x2="255" y2="${y}" stroke="${c.valid ? '#1d7a74' : '#cbd5e1'}" stroke-width="${c.valid ? 3.5 : 1.5}" stroke-dasharray="${c.valid ? '' : '4 4'}"/>`;
+    // Right line: cue utilization
+    const rCol = c.used ? (c.valid ? '#1d7a74' : '#c0392b') : '#cbd5e1';
+    linesR += `<line x1="425" y1="${y}" x2="542" y2="118" stroke="${rCol}" stroke-width="${c.used ? 3.5 : 1.5}" stroke-dasharray="${c.used ? '' : '4 4'}"/>`;
+
+    let status = '';
+    if (c.valid && c.used) { status = '的中'; hits.push(c.label); }
+    else if (c.valid && !c.used) { status = '見落とし'; misses.push(c.label); }
+    else if (!c.valid && c.used) { status = '誤用'; misuses.push(c.label); }
+    else { status = '適切に無視'; }
+
+    const fill = (c.valid === c.used) ? '#e6f4f3' : '#fdecea';
+    const stroke = (c.valid === c.used) ? '#1d7a74' : '#c0392b';
+    nodes += `
+      <rect x="255" y="${y-18}" width="170" height="36" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      <text x="340" y="${y-2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">${c.label}</text>
+      <text x="340" y="${y+12}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${stroke}">${status}</text>
+    `;
+  });
+
+  document.getElementById('lens-svg').innerHTML = `
+    <rect x="12" y="82" width="126" height="72" rx="8" fill="#fff" stroke="#1b365d" stroke-width="2.5"/>
+    <text x="75" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#1b365d">本当の特性</text>
+    <text x="75" y="132" text-anchor="middle" font-size="11" fill="#1d7a74">仕事への意欲</text>
+
+    <rect x="542" y="82" width="126" height="72" rx="8" fill="#fff" stroke="#d96b27" stroke-width="2.5"/>
+    <text x="605" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#d96b27">面接官の判断</text>
+    <text x="605" y="132" text-anchor="middle" font-size="11" fill="#5a6a82">意欲の印象</text>
+
+    <text x="195" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#1d7a74">手がかりの妥当性</text>
+    <text x="485" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#d96b27">手がかりの利用</text>
+    ${linesL}${linesR}${nodes}
+  `;
+
+  const d = document.getElementById('lens-diag');
+  if (misuses.length === 0 && misses.length === 0) {
+    d.className = 'callout teal';
+    d.innerHTML = '<strong>完璧な判断！</strong> 妥当な手がかり（服装のフォーマルさ・前かがみの姿勢）だけを使い、意欲と無関係な「話した時間」「身ぶり」を無視できています。';
+  } else {
+    d.className = 'callout danger';
+    d.innerHTML = `<strong>判断のズレが発生：</strong>${misuses.length ? `誤用（無関係なのに使用）：<strong>${misuses.join('・')}</strong>　` : ''}${misses.length ? `見落とし（妥当なのに未使用）：<strong>${misses.join('・')}</strong>` : ''}<br><span class="small">Gifford ら (1985) では、面接官は社会的スキルの判断は上手だったのに、仕事への意欲については「話した時間・身ぶり」を誤用し「前かがみの姿勢」を見落としていました。</span>`;
+  }
+}
+
+// --- TAB 2: Agreeableness vs Conscientiousness ---
+const agreeCues = [
+  '① 整理されている・きちんとしている・清潔',
+  '② 服がしまってある・状態がよい・快適そう',
+  '③ 明るく、色鮮やか',
+  '④ 家族や友人の写真が多い'
+];
+const agreePicked = new Set();
+function renderAgree() {
+  document.getElementById('agree-list').innerHTML = agreeCues.map((t, i) => `
+    <div style="padding:8px 12px;margin:6px 0;border:1px solid var(--border);border-radius:8px;background:${agreePicked.has(i)?'var(--accent-soft)':'#fff'};cursor:pointer;" onclick="if(agreePicked.has(${i}))agreePicked.delete(${i});else agreePicked.add(${i});renderAgree()">
+      <strong>${agreePicked.has(i)?'✓ ':'□ '}${t}</strong>
+    </div>
+  `).join('');
+}
+function revealAgree() {
+  document.getElementById('agree-res').innerHTML = `<div class="callout danger">
+    <strong>実は、①〜④のどれも「本当の協調性」とは関係していませんでした！</strong><br>
+    判定者は①②③（整理・清潔・快適・明るく色鮮やか）を見て「優しい人（協調的）」と判断してしまいましたが、これらは本来<strong>「誠実性（几帳面さ・計画性）」の手がかり</strong>です。<br>
+    <strong>見られる側への教訓：</strong>散らかったオフィスや部屋は、「整理が下手」だけでなく「感じが悪い人（協調性が低い）」とまで誤解されうるのです。
+  </div>`;
+}
+
+// --- TAB 3: Bedroom vs Office ---
+let curEnv = 'bed';
+let curEnvTrait = 'E';
+const envData = {
+  bed: {
+    O: { used:'装飾・散らかり、独特さ、本・音楽の量と種類、雑誌の種類', valid:'独特な空間、多様な本・雑誌・音楽、美術や詩の本、画材', note:'寝室から非常に強く当たる特性の1つ。' },
+    C: { used:'明るく色鮮やか、状態がよい、清潔、整理、服がしまってある、快適', valid:'明るい照明、散らかっていない、整理・整頓、快適、本や音楽の整理', note:'寝室から非常に強く当たる特性の1つ。' },
+    E: { used:'装飾・散らかり', valid:'なし（—）', note:'家は通りすがりの人に立ち寄ってほしい公的空間ではないため、装飾や居心地のよさは外向性を表しません。' },
+    A: { used:'明るく色鮮やか、整理・清潔、快適、居心地がよい', valid:'なし（—）', note:'誠実性の手がかりを協調性の判断に流用してしまう典型的な誤り。' },
+    N: { used:'よどんだ空気', valid:'自己啓発のポスター', note:'不安や気分を整えるための感情調整装置（自己啓発ポスター）が手がかりになりえます。' }
+  },
+  off: {
+    O: { used:'装飾、明るい色、居心地、散らかり、独特、おしゃれ、型破り、多様な本', valid:'独特、おしゃれ、型破り、多様な本', note:'オフィスでも開放性は高い精度で当てられます。' },
+    C: { used:'状態がよい、清潔、整理、散らかっていない、快適、居心地、広い、慣習的', valid:'状態がよい、清潔、整理、散らかっていない', note:'誠実性もオフィスでよく当たります。ただし「上司がいる職場だけ整頓」という家とのずれにも注目。' },
+    E: { used:'装飾、明るい色、散らかり、居心地、独特、おしゃれ、モダン、型破り', valid:'装飾、明るい色、居心地がよい', note:'<strong>寝室との最大の違い！</strong> オフィスは同僚が通りかかる公的な場所なので、人を呼び込む装飾や居心地のよさが外向性の妥当な手がかりになります。' },
+    A: { used:'居心地がよい', valid:'人通りの多い場所にある', note:'オフィスでも協調性を当てられる手がかりは限られます。' },
+    N: { used:'居心地が悪い', valid:'装飾がある', note:'オフィスでの神経症傾向も判断が難しい特性です。' }
+  }
+};
+function setEnv(e) {
+  curEnv = e;
+  document.getElementById('env-bed').className = e === 'bed' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('env-off').className = e === 'off' ? 'btn active-mode' : 'btn secondary';
+  renderEnv();
+}
+function setEnvTrait(t) {
+  curEnvTrait = t;
+  ['E','O','C','A','N'].forEach(k => document.getElementById('tr-'+k).className = k===t ? 'btn active-mode' : 'btn secondary');
+  renderEnv();
+}
+function renderEnv() {
+  const d = envData[curEnv][curEnvTrait];
+  document.getElementById('env-table-wrap').innerHTML = `
+    <table>
+      <tr><th>人が実際に使う手がかり（利用）</th><th>使うべき妥当な手がかり（妥当性）</th></tr>
+      <tr><td>${d.used}</td><td><strong>${d.valid}</strong></td></tr>
+    </table>
+  `;
+  document.getElementById('env-note').innerHTML = d.note;
+}
+
+// --- TAB 4: Domain Quiz ---
+const domQs = [
+  { q:'① ルームメイト候補の「誠実性」を知りたい', ans:'bed', opts:[['bed','寝室・オフィス／ウェブ／短い対面'],['sns','SNSのみ']], exp:'誠実性は<strong>寝室・オフィス、個人ウェブサイト、短い対面</strong>でよく当たります。' },
+  { q:'② 気になる人の「外向性」を知りたい', ans:'sns', opts:[['bed','寝室'],['sns','SNSのプロフィールや短い対面']], exp:'外向性は<strong>SNSや短い対面</strong>で最もよく当たります（寝室からはわかりにくい）。' },
+  { q:'③ 同僚の「協調性」を知りたい', ans:'hard', opts:[['bed','きれいな部屋を見ればわかる'],['hard','どの領域でも判断が難しい']], exp:'協調性は部屋・ウェブ・短い対面の<strong>どこでも見抜くのが難しい</strong>特性です。' },
+  { q:'④ 友人の「開放性」を知りたい', ans:'room', opts:[['room','寝室・オフィス・個人ウェブサイト'],['face','短い対面だけ']], exp:'開放性は<strong>寝室・オフィス・ウェブサイト</strong>で最もよく当たり、短い対面では当たりにくいです。' }
+];
+function renderDomQuiz() {
+  document.getElementById('domain-quiz').innerHTML = domQs.map((item, i) => `
+    <div class="quiz-card">
+      <div style="font-weight:700;margin-bottom:6px;">${item.q}</div>
+      <div class="btn-row" style="margin:4px 0;">
+        ${item.opts.map(([k, lbl]) => `<button class="btn secondary" onclick="ansDom(${i},'${k}')">${lbl}</button>`).join('')}
+      </div>
+      <div id="dom-res-${i}"></div>
+    </div>
+  `).join('');
+}
+function ansDom(i, p) {
+  const ok = p === domQs[i].ans;
+  document.getElementById('dom-res-' + i).innerHTML = `<div class="callout ${ok?'teal':'accent'}" style="margin:6px 0 0;"><strong>${ok?'正解！':'解説：'}</strong> ${domQs[i].exp}</div>`;
+}
+
+renderLens();
+renderAgree();
+renderEnv();
+renderDomQuiz();
+</script>
+</body>
+</html>
